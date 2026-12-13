@@ -38,13 +38,16 @@ Case robusto para SSD/HDD de 2,5" com blindagem contra pulsos eletromagnéticos 
 
 ## Ordem de impressão
 
-1. **Teste**: metade inferior em PLA (`stl/01_Casca_Inferior_teste_PLA.stl`) para conferir medidas, e amostras de TPU para testar as almofadas.
-2. **Estrutura**: cascas inferior e superior em PETG.
-3. **TPU**: bumper com junta, tampão, almofadas, pés. Almofadas 100% sólidas com 2 perímetros.
+1. **Teste**: metade inferior em PLA (`01_Casca_Inferior_teste_PLA.stl`) para conferir medidas, e amostras de TPU para testar as almofadas.
+2. **Estrutura em PETG**: casca inferior (o mesmo arquivo `01`, agora em PETG) e casca superior (`02_Casca_Superior_PETG.stl`).
+3. **TPU**: bumper com junta (`03`), tampão (`04`), 7 almofadas (`05_*`), 4 pés (`06_*`) e 4 arruelas (`07_*`). Almofadas 100% sólidas com 2 perímetros.
+
+Todos os STLs estão em `stl/`, em milímetros.
 
 ## Estrutura do repositório
 
 ```
+fusion/Case_SSD_A400_anti-PEM_v1.f3d   documento do Fusion (abrir com Arquivo > Abrir)
 fusion/gerar_case.py   script da API do Fusion que gera o case
 fusion/backups/        versões anteriores do script (v8 a v12)
 imagens/               renders da evolução do projeto
