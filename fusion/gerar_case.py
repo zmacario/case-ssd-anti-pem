@@ -10,6 +10,7 @@ def run(_context: str):
     # v2 reduzido (2026-12-13): grip_h 0.8, bumper_e 2.0, tpu_e 1.0, folga 0.2, relevo_h 0.5, parede 2.2, pe_h 1.0,
     # cabeca_p 4.4, junta_int 3.9, aba_cobre_l 2.0, parede_lat 11.3, paraf_borda 7.5, parede_fundo 5.0,
     # parede_usb_extra 3.25, tampa_folga 0.3, tampa_flange 1.2 (v1 em gerar_case_v1_completo.py)
+    # v2b (paredes >= 1,2 mm): junta_int 3.4, paraf_borda 7.7, parede_lat 11.9
     # (2026-12-12) parede_lat 11.8, paraf_borda 8.0, junta_int 4.4, cabeca_p 5.6, cabeca_d 6.0 (M3x10 ISO 7380 abaulada; pino do pe 3,3 mm)
     def P(n):  # valor em mm
         return up.itemByName(n).value * 10.0
@@ -163,6 +164,16 @@ def run(_context: str):
     # rebaixo nas faces de encaixe para as abas de cobre (2 camadas) nao abrirem a junta
     ar, ad = P('aba_cobre_l'), P('aba_cobre_p')
     box(cc, [cav[0] - ar, cav[1] - ar, split_z - ad, cav[3] + ar, cav[4] + ar, split_z + ad], CUT, list(sf.bodies))
+    # o rebaixo do cobre contorna os parafusos: anel de PETG de 1,2 mm em volta do inserto/passagem
+    # (a fita de cobre e recortada em volta dos parafusos na montagem)
+    rc = P('inserto_d') / 2 + 1.2
+    Ti0 = cc.bRepBodies.itemByName('Casca_PETG_Inferior'); Ts0 = cc.bRepBodies.itemByName('Casca_PETG_Superior')
+    for x in [P('paraf_x1'), P('paraf_x2')]:
+        for y in sy:
+            cyl(cc, x, y, rc, split_z - ad - 0.01, split_z, JOIN, [Ti0])
+            cyl(cc, x, y, rc, split_z, split_z + ad + 0.01, JOIN, [Ts0])
+            cyl(cc, x, y, P('passagem_d') / 2, split_z - ad - 0.5, split_z + 0.01, CUT, [Ti0])
+            cyl(cc, x, y, P('inserto_d') / 2, split_z - 0.01, split_z + ad + 0.5, CUT, [Ts0])
 
     # blindagem: fita de cobre (adesivo condutivo) + Kapton por dentro, colada na casca
     # vedacao: aba plana de TPU na BASE do bumper (bumper + junta = peca unica, imprime deitada).
