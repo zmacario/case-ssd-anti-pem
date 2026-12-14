@@ -300,6 +300,10 @@ def run(_context: str):
     for nm, ex in (('etiqueta_l', '31 mm'), ('etiqueta_p', '0.4 mm')):
         if not up.itemByName(nm): up.add(nm, VI.createByString(ex), 'mm', 'rebaixo da etiqueta QR no fundo')
     Le, cx_e = P('etiqueta_l'), (out[0] + out[3]) / 2
+    # v3b (2026-12-14, pedido do usuario): sulcos terminam sulco_margem (2 mm) antes do rebaixo das cabecas
+    # dos parafusos (antes 1 mm: tocava). Mesmo comprimento nas duas cascas.
+    if not up.itemByName('sulco_margem'): up.add('sulco_margem', VI.createByString('2 mm'), 'mm', 'material entre o fim dos sulcos e o rebaixo dos parafusos')
+    ya2, yz2 = out[1] + P('paraf_borda') + P('cabeca_d') / 2 + P('sulco_margem'), out[4] - P('paraf_borda') - P('cabeca_d') / 2 - P('sulco_margem')
     # v3 (2026-12-14, escolha do usuario): sem nervuras salientes. A face externa de PETG sobe relevo_h
     # (ate o topo das antigas nervuras; altura total igual a v2) e os SULCOS ficam nos espacos ENTRE as
     # antigas nervuras (as nervuras viram as faixas lisas). Face plana na mesa -> imprime sem suporte.
