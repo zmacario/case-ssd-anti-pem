@@ -11,6 +11,7 @@ def run(_context: str):
     # cabeca_p 4.4, junta_int 3.9, aba_cobre_l 2.0, parede_lat 11.3, paraf_borda 7.5, parede_fundo 5.0,
     # parede_usb_extra 3.25, tampa_folga 0.3, tampa_flange 1.2 (v1 em gerar_case_v1_completo.py)
     # v2b (paredes >= 1,2 mm): junta_int 3.4, paraf_borda 7.7, parede_lat 11.9; v2c: nervuras poste-parede com largura = poste_d (6 mm)
+    # v3d (2026-12-15): bumper_e 2 -> 3 mm (so bumper e tampao mudam; cascas identicas)
     # v3 (2026-12-14): PETG, nervuras de PETG trocadas por sulcos entre elas (face +relevo_h, altura igual)
     # (2026-12-12) parede_lat 11.8, paraf_borda 8.0, junta_int 4.4, cabeca_p 5.6, cabeca_d 6.0 (M3x10 ISO 7380 abaulada; pino do pe 3,3 mm)
     def P(n):  # valor em mm
