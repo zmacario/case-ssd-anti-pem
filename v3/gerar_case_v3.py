@@ -11,7 +11,9 @@ def run(_context: str):
     # cabeca_p 4.4, junta_int 3.9, aba_cobre_l 2.0, parede_lat 11.3, paraf_borda 7.5, parede_fundo 5.0,
     # parede_usb_extra 3.25, tampa_folga 0.3, tampa_flange 1.2 (v1 em gerar_case_v1_completo.py)
     # v2b (paredes >= 1,2 mm): junta_int 3.4, paraf_borda 7.7, parede_lat 11.9; v2c: nervuras poste-parede com largura = poste_d (6 mm)
-    # v3e (2026-12-15): base do bumper plana (sem suporte), calco TPU no rebaixo, abertura p/ cabo 12x7
+    # v3f (2026-12-15): cascas = v3b impressas; bumper 3 mm com abertura p/ cabo 12x7 na altura original, sem calco
+    # v3g (2026-12-15): ancora do tampao em cauda de andorinha 45 graus (imprime sem suporte de slicer)
+    # v3h (2026-12-15): flange do tampao com a mesma altura do bumper (bz0..bz1), antes subia 1,6 mm acima
     # v3d (2026-12-15): bumper_e 2 -> 3 mm (so bumper e tampao mudam; cascas identicas)
     # v3 (2026-12-14): PETG, nervuras de PETG trocadas por sulcos entre elas (face +relevo_h, altura igual)
     # (2026-12-12) parede_lat 11.8, paraf_borda 8.0, junta_int 4.4, cabeca_p 5.6, cabeca_d 6.0 (M3x10 ISO 7380 abaulada; pino do pe 3,3 mm)
@@ -260,7 +262,7 @@ def run(_context: str):
     box(cc, [usb_tip + 0.3 - 0.01, usb_y - (P('plug_w') + 0.8) / 2, usb_zc - (P('plug_h') + 0.8) / 2, xb + 0.01, usb_y + (P('plug_w') + 0.8) / 2, usb_zc + (P('plug_h') + 0.8) / 2], CUT, [Bo])
     T = box(cc, [usb_tip + 0.3, usb_y - pw / 2, usb_zc - ph / 2, xb + tg, usb_y + pw / 2, usb_zc + ph / 2], NEW, name='Tampao').bodies.item(0)
     box(cc, [usb_tip, usb_y - usb_w / 2, usb_zc - usb_h / 2, usb_tip + 0.31, usb_y + usb_w / 2, usb_zc + usb_h / 2], JOIN, [T])
-    box(cc, [xb + tg, usb_y - pw / 2 - 2, bz0, xb + tg + tf, usb_y + pw / 2 + 2, usb_zc + ph / 2 + 2], JOIN, [T])
+    box(cc, [xb + tg, usb_y - pw / 2 - 2, bz0, xb + tg + tf, usb_y + pw / 2 + 2, bz1], JOIN, [T])   # v3h: flange com a altura do bumper (bz0..bz1)
     # cordinha: tira de TPU rente a face externa da flange (imprime deitada na mesa)
     ya = P('cord_ancora_y'); ce, ch = P('cord_e'), P('cord_h')
     x1 = xb + tg + tf
@@ -274,37 +276,50 @@ def run(_context: str):
     ap, af = P('ancora_p'), P('ancora_folga')
     xi = out[3] - reb                       # face interna do bumper (encosta no PETG)
     box(cc, [xi - 0.01, ya + 1 - af, bz0 - 0.01, xb + 0.01, ya + 3 + af, bz0 + ch + af], CUT, [Bo])
-    box(cc, [xi - 0.01, ya - 2, bz0 - 0.01, xi + ap, ya + 6, bz0 + ch + 3.4], CUT, [Bo])
-    box(cc, [xi + 0.1, ya + 1, bz0, x1 - ce + 0.01, ya + 3, bz0 + ch], JOIN, [T])
-    box(cc, [xi + 0.1, ya - 2 + af, bz0, xi + ap - af, ya + 6 - af, bz0 + ch + 3.4 - af], JOIN, [T])
+    # v3g (2026-12-15, escolha do usuario): cabeca em CAUDA DE ANDORINHA a 45 graus (antes T 7,6 x 7,4,
+    # que pedia suporte no slicer). O tampao imprime com a face externa na mesa: a cabeca cresce a 45
+    # graus a partir do pescoco (ancora_aba de cada lado em y e em z por ancora_rampa em x) e termina
+    # num topo plano de ancora_topo. O bolso no bumper tem a mesma forma + ancora_folga; seu teto
+    # inclinado tambem fica a 45 graus com o bumper deitado na base. Profundidade 2,9 de 4,5 mm.
+    for nm, ex in (('ancora_aba', '2.2 mm'), ('ancora_rampa', '2.2 mm'), ('ancora_topo', '0.4 mm')):
+        if not up.itemByName(nm): up.add(nm, VI.createByString(ex), 'mm', 'ancora cauda de andorinha do tampao (v3g)')
+    fl, frx, tt = P('ancora_aba'), P('ancora_rampa'), P('ancora_topo')
+    def rect_x(x, y0, y1, z0, z1):
+        pi = cc.constructionPlanes.createInput(); pi.setByOffset(cc.yZConstructionPlane, VI.createByReal(cm(x)))
+        pl = cc.constructionPlanes.add(pi); pl.isLightBulbOn = False
+        sk = cc.sketches.add(pl)
+        pts = [sk.modelToSketchSpace(adsk.core.Point3D.create(cm(x), cm(y), cm(z))) for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
+        for i in range(4): sk.sketchCurves.sketchLines.addByTwoPoints(pts[i], pts[(i + 1) % 4])
+        sk.isVisible = False
+        return sk.profiles.item(0)
+    def frustum(xa, ra, xb_, rb, op, target):
+        li = cc.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+        li.loftSections.add(rect_x(xa, *ra)); li.loftSections.add(rect_x(xb_, *rb)); li.isSolid = True
+        tool = cc.features.loftFeatures.add(li).bodies.item(0)
+        tc = adsk.core.ObjectCollection.create(); tc.add(tool)
+        ci = cc.features.combineFeatures.createInput(target, tc); ci.operation = op; ci.isKeepToolBodies = False
+        cc.features.combineFeatures.add(ci)
+    xf = xi + 0.1 + tt + af
+    box(cc, [xi - 0.01, ya + 1 - fl - af, bz0 - 0.01, xf, ya + 3 + fl + af, bz0 + ch + fl + af], CUT, [Bo])
+    frustum(xf, (ya + 1 - fl - af, ya + 3 + fl + af, bz0 - 0.01, bz0 + ch + fl + af),
+            xf + frx, (ya + 1 - af, ya + 3 + af, bz0 - 0.01, bz0 + ch + af), CUT, Bo)
+    xt = xi + 0.1 + tt
+    box(cc, [xt + frx - 0.05, ya + 1, bz0, x1 - ce + 0.01, ya + 3, bz0 + ch], JOIN, [T])     # pescoco (toca a cordinha)
+    frustum(xt, (ya + 1 - fl, ya + 3 + fl, bz0, bz0 + ch + fl), xt + frx, (ya + 1, ya + 3, bz0, bz0 + ch), JOIN, T)
+    box(cc, [xi + 0.1, ya + 1 - fl, bz0, xt, ya + 3 + fl, bz0 + ch + fl], JOIN, [T])          # topo plano
     T.name = 'Tampao_TPU'
-    # v3c (2026-12-15, pedido do usuario): pontes do bumper acima e abaixo da porta USB.
-    # A abertura do tampao (plug_h + 0,8) cortava o bumper inteiro em cima e deixava 0,45 mm embaixo.
-    # Numa faixa em volta da porta o bumper cresce ponte_h para cima e para baixo, ocupando as abas
-    # de PETG (que ali ficam com aba - ponte_h). Altura total e bolso do plug inalterados.
-    for nm, ex in (('ponte_h', '1.5 mm'), ('ponte_margem', '4 mm')):
-        if not up.itemByName(nm): up.add(nm, VI.createByString(ex), 'mm', 'pontes do bumper na porta USB')
-    phb, pm = P('ponte_h'), P('ponte_margem')
-    yA, yB = usb_y - (P('plug_w') + 0.8) / 2 - pm, usb_y + (P('plug_w') + 0.8) / 2 + pm
-    TsP, TiP = cc.bRepBodies.itemByName('Casca_PETG_Superior'), cc.bRepBodies.itemByName('Casca_PETG_Inferior')
-    box(cc, [xi, yA, bz1, out[3] + 1, yB, bz1 + phb], CUT, [TsP])
-    box(cc, [xi, yA, bz0 - phb, out[3] + 1, yB, bz0], CUT, [TiP])
-    box(cc, [xi, yA, bz1 - 0.01, xb, yB, bz1 + phb], JOIN, [Bo])
-    box(cc, [xi, yA, bz0 - phb, xb, yB, bz0 + 0.01], JOIN, [Bo])
-    box(cc, [usb_tip + 0.3 - 0.01, usb_y - (P('plug_w') + 0.8) / 2, usb_zc - (P('plug_h') + 0.8) / 2, xb + 0.01, usb_y + (P('plug_w') + 0.8) / 2, usb_zc + (P('plug_h') + 0.8) / 2], CUT, [Bo])
-
-    # v3e (2026-12-15, pedido do usuario): bumper imprime sem suporte. A ponte de baixo saia 1,5 mm
-    # abaixo da base do bumper (exigia suporte); agora a base do bumper e plana e o rebaixo da casca
-    # inferior nessa faixa e preenchido por um calco de TPU separado. Cabos do usuario: capa 12 x 7 mm ->
-    # abertura do bumper menor (usb_cabo + 2*bumper_furo_folga) e tampao acompanha. Cascas inalteradas.
-    for nm, ex in (('usb_cabo_w', '12 mm'), ('usb_cabo_h', '7 mm'), ('bumper_furo_folga', '0.4 mm'), ('tampa_folga_furo', '0.2 mm')):
-        if not up.itemByName(nm): up.add(nm, VI.createByString(ex), 'mm', 'abertura USB no bumper (v3e)')
+    # v3f (2026-12-15, pedido do usuario): as cascas da v3 JA FORAM IMPRESSAS (v3b) e nao podem mudar.
+    # So bumper e tampao mudam: abertura do bumper para cabos de capa usb_cabo_w x usb_cabo_h (12 x 7)
+    # com bumper_furo_folga, dentro da altura original do bumper (bz0..bz1), base plana, sem suporte,
+    # sem calco. (As pontes v3c/v3e, que cortavam as abas de PETG, foram desfeitas.)
+    for nm in ('ponte_h', 'ponte_margem'):
+        if up.itemByName(nm): up.itemByName(nm).deleteMe()
+    for nm, ex in (('usb_cabo_w', '12 mm'), ('usb_cabo_h', '7 mm'), ('bumper_furo_folga', '0.3 mm'), ('tampa_folga_furo', '0.2 mm')):
+        if not up.itemByName(nm): up.add(nm, VI.createByString(ex), 'mm', 'abertura USB no bumper (v3f)')
     fw = P('usb_cabo_w') + 2 * P('bumper_furo_folga'); fh = P('usb_cabo_h') + 2 * P('bumper_furo_folga')
     tw, th = fw - 2 * P('tampa_folga_furo'), fh - 2 * P('tampa_folga_furo')
-    box(cc, [xi - 0.01, yA - 0.01, bz0 - phb - 0.1, xb + 0.01, yB + 0.01, bz0], CUT, [Bo])
-    box(cc, [xi, usb_y - (P('plug_w') + 0.8) / 2 - 0.01, usb_zc - (P('plug_h') + 0.8) / 2 - 0.01, xb, usb_y + (P('plug_w') + 0.8) / 2 + 0.01, usb_zc + (P('plug_h') + 0.8) / 2 + 0.01], JOIN, [Bo])
+    box(cc, [xi, usb_y - (P('plug_w') + 0.8) / 2 - 0.01, bz0, xb, usb_y + (P('plug_w') + 0.8) / 2 + 0.01, bz1], JOIN, [Bo])
     box(cc, [xi - 0.01, usb_y - fw / 2, usb_zc - fh / 2, xb + 0.01, usb_y + fw / 2, usb_zc + fh / 2], CUT, [Bo])
-    Cal = box(cc, [xi, yA, bz0 - phb, xb, yB, bz0], NEW, name='Calco_ponte_TPU').bodies.item(0)
     tx0, tx1 = usb_tip + 0.3 - 0.01, xb + tg
     ty0, ty1 = usb_y - pw / 2 - 0.05, usb_y + pw / 2 + 0.05
     for bb_ in ([tx0, ty0, usb_zc - ph / 2 - 0.05, tx1, usb_y - tw / 2, usb_zc + ph / 2 + 0.05],
@@ -312,7 +327,6 @@ def run(_context: str):
                 [tx0, ty0, usb_zc - ph / 2 - 0.05, tx1, ty1, usb_zc - th / 2],
                 [tx0, ty0, usb_zc + th / 2, tx1, ty1, usb_zc + ph / 2 + 0.05]):
         box(cc, bb_, CUT, [T])
-    Cal.appearance = design.appearances.itemByName('TPU laranja')
 
 
 
@@ -373,7 +387,7 @@ def run(_context: str):
         if not up.itemByName(nm): up.add(nm, VI.createByString(ex), 'mm', '')
     Bb = cc.bRepBodies.itemByName('Tampao_TPU')
     yL, yR = usb_y - (pw / 2 + 2), usb_y + (pw / 2 + 2)
-    zt = usb_zc + ph / 2 + 2
+    zt = bz1
     near = lambda a, b: abs(a - b) < 1e-3
     cantos = adsk.core.ObjectCollection.create()
     for e in Bb.edges:
