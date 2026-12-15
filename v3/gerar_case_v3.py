@@ -11,6 +11,7 @@ def run(_context: str):
     # cabeca_p 4.4, junta_int 3.9, aba_cobre_l 2.0, parede_lat 11.3, paraf_borda 7.5, parede_fundo 5.0,
     # parede_usb_extra 3.25, tampa_folga 0.3, tampa_flange 1.2 (v1 em gerar_case_v1_completo.py)
     # v2b (paredes >= 1,2 mm): junta_int 3.4, paraf_borda 7.7, parede_lat 11.9; v2c: nervuras poste-parede com largura = poste_d (6 mm)
+    # v3e (2026-12-15): base do bumper plana (sem suporte), calco TPU no rebaixo, abertura p/ cabo 12x7
     # v3d (2026-12-15): bumper_e 2 -> 3 mm (so bumper e tampao mudam; cascas identicas)
     # v3 (2026-12-14): PETG, nervuras de PETG trocadas por sulcos entre elas (face +relevo_h, altura igual)
     # (2026-12-12) parede_lat 11.8, paraf_borda 8.0, junta_int 4.4, cabeca_p 5.6, cabeca_d 6.0 (M3x10 ISO 7380 abaulada; pino do pe 3,3 mm)
@@ -291,6 +292,27 @@ def run(_context: str):
     box(cc, [xi, yA, bz1 - 0.01, xb, yB, bz1 + phb], JOIN, [Bo])
     box(cc, [xi, yA, bz0 - phb, xb, yB, bz0 + 0.01], JOIN, [Bo])
     box(cc, [usb_tip + 0.3 - 0.01, usb_y - (P('plug_w') + 0.8) / 2, usb_zc - (P('plug_h') + 0.8) / 2, xb + 0.01, usb_y + (P('plug_w') + 0.8) / 2, usb_zc + (P('plug_h') + 0.8) / 2], CUT, [Bo])
+
+    # v3e (2026-12-15, pedido do usuario): bumper imprime sem suporte. A ponte de baixo saia 1,5 mm
+    # abaixo da base do bumper (exigia suporte); agora a base do bumper e plana e o rebaixo da casca
+    # inferior nessa faixa e preenchido por um calco de TPU separado. Cabos do usuario: capa 12 x 7 mm ->
+    # abertura do bumper menor (usb_cabo + 2*bumper_furo_folga) e tampao acompanha. Cascas inalteradas.
+    for nm, ex in (('usb_cabo_w', '12 mm'), ('usb_cabo_h', '7 mm'), ('bumper_furo_folga', '0.4 mm'), ('tampa_folga_furo', '0.2 mm')):
+        if not up.itemByName(nm): up.add(nm, VI.createByString(ex), 'mm', 'abertura USB no bumper (v3e)')
+    fw = P('usb_cabo_w') + 2 * P('bumper_furo_folga'); fh = P('usb_cabo_h') + 2 * P('bumper_furo_folga')
+    tw, th = fw - 2 * P('tampa_folga_furo'), fh - 2 * P('tampa_folga_furo')
+    box(cc, [xi - 0.01, yA - 0.01, bz0 - phb - 0.1, xb + 0.01, yB + 0.01, bz0], CUT, [Bo])
+    box(cc, [xi, usb_y - (P('plug_w') + 0.8) / 2 - 0.01, usb_zc - (P('plug_h') + 0.8) / 2 - 0.01, xb, usb_y + (P('plug_w') + 0.8) / 2 + 0.01, usb_zc + (P('plug_h') + 0.8) / 2 + 0.01], JOIN, [Bo])
+    box(cc, [xi - 0.01, usb_y - fw / 2, usb_zc - fh / 2, xb + 0.01, usb_y + fw / 2, usb_zc + fh / 2], CUT, [Bo])
+    Cal = box(cc, [xi, yA, bz0 - phb, xb, yB, bz0], NEW, name='Calco_ponte_TPU').bodies.item(0)
+    tx0, tx1 = usb_tip + 0.3 - 0.01, xb + tg
+    ty0, ty1 = usb_y - pw / 2 - 0.05, usb_y + pw / 2 + 0.05
+    for bb_ in ([tx0, ty0, usb_zc - ph / 2 - 0.05, tx1, usb_y - tw / 2, usb_zc + ph / 2 + 0.05],
+                [tx0, usb_y + tw / 2, usb_zc - ph / 2 - 0.05, tx1, ty1, usb_zc + ph / 2 + 0.05],
+                [tx0, ty0, usb_zc - ph / 2 - 0.05, tx1, ty1, usb_zc - th / 2],
+                [tx0, ty0, usb_zc + th / 2, tx1, ty1, usb_zc + ph / 2 + 0.05]):
+        box(cc, bb_, CUT, [T])
+    Cal.appearance = design.appearances.itemByName('TPU laranja')
 
 
 
