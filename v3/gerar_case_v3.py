@@ -276,6 +276,20 @@ def run(_context: str):
     box(cc, [xi + 0.1, ya + 1, bz0, x1 - ce + 0.01, ya + 3, bz0 + ch], JOIN, [T])
     box(cc, [xi + 0.1, ya - 2 + af, bz0, xi + ap - af, ya + 6 - af, bz0 + ch + 3.4 - af], JOIN, [T])
     T.name = 'Tampao_TPU'
+    # v3c (2026-12-15, pedido do usuario): pontes do bumper acima e abaixo da porta USB.
+    # A abertura do tampao (plug_h + 0,8) cortava o bumper inteiro em cima e deixava 0,45 mm embaixo.
+    # Numa faixa em volta da porta o bumper cresce ponte_h para cima e para baixo, ocupando as abas
+    # de PETG (que ali ficam com aba - ponte_h). Altura total e bolso do plug inalterados.
+    for nm, ex in (('ponte_h', '1.5 mm'), ('ponte_margem', '4 mm')):
+        if not up.itemByName(nm): up.add(nm, VI.createByString(ex), 'mm', 'pontes do bumper na porta USB')
+    phb, pm = P('ponte_h'), P('ponte_margem')
+    yA, yB = usb_y - (P('plug_w') + 0.8) / 2 - pm, usb_y + (P('plug_w') + 0.8) / 2 + pm
+    TsP, TiP = cc.bRepBodies.itemByName('Casca_PETG_Superior'), cc.bRepBodies.itemByName('Casca_PETG_Inferior')
+    box(cc, [xi, yA, bz1, out[3] + 1, yB, bz1 + phb], CUT, [TsP])
+    box(cc, [xi, yA, bz0 - phb, out[3] + 1, yB, bz0], CUT, [TiP])
+    box(cc, [xi, yA, bz1 - 0.01, xb, yB, bz1 + phb], JOIN, [Bo])
+    box(cc, [xi, yA, bz0 - phb, xb, yB, bz0 + 0.01], JOIN, [Bo])
+    box(cc, [usb_tip + 0.3 - 0.01, usb_y - (P('plug_w') + 0.8) / 2, usb_zc - (P('plug_h') + 0.8) / 2, xb + 0.01, usb_y + (P('plug_w') + 0.8) / 2, usb_zc + (P('plug_h') + 0.8) / 2], CUT, [Bo])
 
 
 
