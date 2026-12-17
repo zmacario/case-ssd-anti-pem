@@ -1,0 +1,88 @@
+{
+	"name": "PLA - Case SSD @K1",
+	"inherits": "Generic PLA @Creality",
+	"from": "User",
+	"filament_settings_id": [
+		"PLA - Case SSD @K1"
+	],
+	"filament_notes": [
+		"Testes de medida (casca inferior v2). Tampa da K1 aberta, para o bico não entupir por calor."
+	],
+	"compatible_printers": [
+		"Creality K1 (0.4 nozzle)",
+		"Creality K1 (0.4 nozzle) - Case SSD"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"nozzle_temperature": [
+		"215"
+	],
+	"nozzle_temperature_initial_layer": [
+		"220"
+	],
+	"nozzle_temperature_range_low": [
+		"195"
+	],
+	"nozzle_temperature_range_high": [
+		"230"
+	],
+	"hot_plate_temp": [
+		"55"
+	],
+	"hot_plate_temp_initial_layer": [
+		"55"
+	],
+	"textured_plate_temp": [
+		"55"
+	],
+	"textured_plate_temp_initial_layer": [
+		"55"
+	],
+	"cool_plate_temp": [
+		"55"
+	],
+	"cool_plate_temp_initial_layer": [
+		"55"
+	],
+	"eng_plate_temp": [
+		"55"
+	],
+	"eng_plate_temp_initial_layer": [
+		"55"
+	],
+	"supertack_plate_temp": [
+		"55"
+	],
+	"supertack_plate_temp_initial_layer": [
+		"55"
+	],
+	"filament_flow_ratio": [
+		"0.98"
+	],
+	"filament_max_volumetric_speed": [
+		"15"
+	],
+	"enable_pressure_advance": [
+		"1"
+	],
+	"pressure_advance": [
+		"0.04"
+	],
+	"filament_retraction_length": [
+		"0.8"
+	],
+	"filament_retraction_speed": [
+		"40"
+	],
+	"fan_min_speed": [
+		"100"
+	],
+	"fan_max_speed": [
+		"100"
+	],
+	"close_fan_the_first_x_layers": [
+		"1"
+	],
+	"version": "2.3.2.75"
+}

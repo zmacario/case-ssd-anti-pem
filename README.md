@@ -44,6 +44,10 @@ Case robusto para SSD/HDD de 2,5" com blindagem contra pulsos eletromagnéticos 
 
 Todos os STLs estão em `stl/`, em milímetros.
 
+## Perfis de impressão
+
+Presets da Creality K1 (impressora, PLA, PETG, ABS, TPU 95A e processos para cascas, bumper e peças pequenas) para o OrcaSlicer e o Creality Print em [`perfis/`](perfis/LEIAME.md).
+
 ## Estrutura do repositório
 
 ```
@@ -52,6 +56,7 @@ fusion/gerar_case.py   script da API do Fusion que gera o case
 fusion/backups/        versões anteriores do script (v8 a v12 e v1 completo)
 imagens/               renders da evolução do projeto
 stl/                   peças exportadas para impressão
+perfis/                presets da K1 para OrcaSlicer e Creality Print
 ```
 
 ## Como gerar o modelo

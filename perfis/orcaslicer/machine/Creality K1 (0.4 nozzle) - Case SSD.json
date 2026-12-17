@@ -1,0 +1,14 @@
+{
+	"from": "User",
+	"inherits": "Creality K1 (0.4 nozzle)",
+	"name": "Creality K1 (0.4 nozzle) - Case SSD",
+	"printer_settings_id": "Creality K1 (0.4 nozzle) - Case SSD",
+	"printer_notes": "Creality K1 do projeto Case SSD anti-PEM. Igual ao sistema; use com os presets 'Case SSD'. Para TPU, carretel girando solto e o mínimo de atrito até a extrusora.",
+	"printer_extruder_id": [
+		"1"
+	],
+	"printer_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"version": "2.3.2.75"
+}
