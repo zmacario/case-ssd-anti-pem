@@ -68,3 +68,7 @@ O documento atual no Fusion é "Case SSD A400 anti-PEM v2 reduzido", no projeto 
 ## Pendências
 
 - O conjunto SSD + placa foi medido com 119 mm, mas o conector SATA calculado dá 120,2 mm; conferir com o paquímetro.
+
+## Licença
+
+Domínio público, pela [CC0 1.0 Universal](LICENSE): pode imprimir, modificar, vender e redistribuir à vontade, sem precisar pedir nem dar crédito. Vale para todos os arquivos do repositório.
