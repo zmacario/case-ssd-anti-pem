@@ -10,25 +10,22 @@ Presets de usuário para o **OrcaSlicer 2.3** (o mesmo formato dos presets da ca
 | Filamento | `PLA - Case SSD @K1` | Testes de medida. 215 °C, mesa 55 °C, tampa aberta. |
 | Filamento | `PETG - Case SSD @K1` | Cascas definitivas. 240 °C, mesa 75 °C, ventoinha 30–50 % (100 % nas pontes dos sulcos), até 10 mm³/s. |
 | Filamento | `ABS - Case SSD @K1` | Alternativa ao PETG. 255 °C, mesa 100 °C, ventoinha 0–20 %, tampa fechada. |
-| Filamento | `TPU 95A - Case SSD @K1` | O mesmo TPU 95A da capa T400. 225 °C, mesa 45 °C, PA 0,04, **2,5 mm³/s**, retração 0,5 mm a 20 mm/s. |
+| Filamento | `TPU 95A - Case SSD @K1` | O mesmo TPU 95A e os mesmos valores do preset da capa T400: 225 °C, mesa 45 °C, PA 0,04, 3,5 mm³/s, retração 0,8 mm a 20 mm/s, com limpeza (wipe) e sem z-hop. |
 | Processo | `0.20mm Case SSD Cascas @K1` | Cascas 01 e 02 em PLA, PETG ou ABS. 4 paredes, 30 % giroide, topo 5 / fundo 4, sem suporte, brim automático, costura atrás. |
-| Processo | `0.20mm Case SSD Bumper TPU @K1` | Bumper com junta (03). 20–25 mm/s, aceleração 1000, maciço, Arachne com paredes finas ligadas (cordão de 0,6 mm), brim de 4 mm por dentro e por fora, viagens sem cruzar o vão do anel. |
-| Processo | `0.20mm Case SSD Pecas TPU @K1` | Tampão (04), almofadas (05), pés (06) e arruelas (07). 2 paredes, 100 % sólido, brim de 3 mm. |
+| Processo | `0.20mm Case SSD Bumper TPU @K1` | Bumper com junta (03). Igual ao processo da capa T400 (4 paredes, 15 % giroide, 25–30 mm/s, aceleração 1000, brim externo de 4 mm, paredes finas ligadas, costura atrás), com uma única mudança: viagens sem cruzar o vão do anel. |
+| Processo | `0.20mm Case SSD Pecas TPU @K1` | Tampão (04), almofadas (05), pés (06) e arruelas (07). Velocidades da T400, 2 paredes, 100 % sólido (almofadas), brim de 3 mm. |
 
 Combinações: casca → `Cascas` + PLA/PETG/ABS; bumper → `Bumper TPU` + TPU; o resto do TPU → `Pecas TPU` + TPU. Todas as peças imprimem sem suporte de slicer, na orientação dos STLs.
 
-## Bumper em TPU: o que mudou em relação ao preset da T400
+## Bumper em TPU
 
-O preset da T400 funcionou numa peça pequena. O bumper é um anel de 140 x 106 mm que leva pelo menos 2 h e meia extrudando sem parar, e a última tentativa falhou. Ajustes:
+Na impressão anterior, as camadas de cima do bumper saíram cabeludas e desfiando. Depois disso, a capa da antena T400 saiu bem com o mesmo TPU, então o filamento e o processo do bumper repetem os presets da T400.
 
-- **Vazão máxima de 3,5 para 2,5 mm³/s.** Acima disso o 95A tende a escorregar ou dobrar na extrusora da K1, e a peça sai com falhas ou para de extrudar no meio.
-- **Aceleração 1000 e paredes a 20 mm/s**, com a primeira camada a 12 mm/s.
-- **Retração de 0,8 para 0,5 mm**, sem retração na troca de camada e só em viagens acima de 3 mm. Cada retração aperta o TPU entre as engrenagens.
-- **Brim por dentro e por fora** do anel (4 mm), para a aba fina de 0,8 mm da base não descolar nos cantos.
-- **Ventoinha 50–60 %, 100 % nas pontes** acima e abaixo da porta USB.
-- **Paredes finas ligadas** (Arachne), para o cordão de vedação de 0,6 mm não sumir no fatiamento. Confira na prévia, camadas 5 a 8, se o cordão aparece contínuo.
+A única diferença é `reduce_crossing_wall` ligado. O bumper é um anel aberto no meio, e sem essa opção o bico atravessa o vão a cada camada, deixando fios soltos por cima. Com ela, as viagens contornam pelas paredes.
 
-Antes de imprimir: seque o TPU (50 °C por 6 h), deixe o carretel girar solto e com o mínimo de atrito até a extrusora e limpe a mesa com álcool isopropílico. Se descolar mesmo assim, suba a mesa para 50 °C. Se escorrer fio entre os gomos, baixe o bico para 220 °C.
+O cordão de vedação de 0,6 mm sai com as paredes finas ligadas, que a T400 já usava. Confira na prévia, nas camadas 5 a 8, se ele aparece contínuo.
+
+Se o topo ainda sair cabeludo, seque o TPU (50 °C por 6 h) antes de mexer no perfil. Se não resolver, baixe o bico para 220 °C.
 
 ## Como importar
 

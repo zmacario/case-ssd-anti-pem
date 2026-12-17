@@ -88,29 +88,18 @@ FILAMENTOS = {
         "close_fan_the_first_x_layers": ["3"],
         "slow_down_layer_time": ["8"],
     }),
-    # Mesmo TPU 95A da capa T400 (preset "TPU 95A - Capa T400 @K1", que deu certo lá).
-    # Mudanças para o bumper, que é grande e passa 2-3 h extrudando sem parar:
-    #   vazão 3,5 -> 2,5 mm3/s (a extrusora da K1 dobra/empurra mal o 95A acima disso),
-    #   retração 0,8 -> 0,5 mm (menos retrações = menos esmagamento do filamento),
-    #   ventoinha 50 % com 100 % nas pontes da porta USB.
-    "TPU 95A - Case SSD @K1": ("TPU", "Mesmo TPU 95A da capa T400. Seque 50 C por 6 h. Carretel girando solto e o mínimo de atrito no caminho até a extrusora.", {
-        "nozzle_temperature": ["225"], "nozzle_temperature_initial_layer": ["230"],
+    # Cópia fiel do preset "TPU 95A - Capa T400 @K1" (mesmo TPU, deu certo na capa da antena).
+    # Não mexer aqui: os ajustes do bumper ficam no processo.
+    "TPU 95A - Case SSD @K1": ("TPU", "Mesmo TPU 95A e mesmos valores da capa T400. Seque 50 C por 6 h.", {
+        "nozzle_temperature": ["225"], "nozzle_temperature_initial_layer": ["225"],
         "nozzle_temperature_range_low": ["210"], "nozzle_temperature_range_high": ["235"],
         **mesas(45),
-        "filament_flow_ratio": ["1"],
-        "filament_max_volumetric_speed": ["2.5"],
-        "enable_pressure_advance": ["1"], "pressure_advance": ["0.04"],
-        "filament_retraction_length": ["0.5"],
+        "filament_max_volumetric_speed": ["3.5"],
+        "filament_retraction_length": ["0.8"],
         "filament_retraction_speed": ["20"], "filament_deretraction_speed": ["20"],
-        "filament_retraction_minimum_travel": ["3"],
-        "filament_retract_when_changing_layer": ["0"],
         "filament_wipe": ["1"],
         "filament_z_hop": ["0"],
-        "fan_min_speed": ["50"], "fan_max_speed": ["60"],
-        "overhang_fan_speed": ["100"], "overhang_fan_threshold": ["25%"],
-        "enable_overhang_bridge_fan": ["1"],
-        "close_fan_the_first_x_layers": ["1"],
-        "slow_down_layer_time": ["8"], "slow_down_min_speed": ["10"],
+        "enable_pressure_advance": ["1"], "pressure_advance": ["0.04"],
     }),
 }
 
@@ -121,11 +110,12 @@ ACEL_TPU = {k: "1000" for k in (
     "top_surface_acceleration", "bridge_acceleration", "initial_layer_acceleration",
     "travel_acceleration")}
 
+# Velocidades e acelerações iguais às do processo "0.20mm Capa T400 TPU @K1".
 VEL_TPU = {
-    "outer_wall_speed": "20", "inner_wall_speed": "25", "small_perimeter_speed": "50%",
-    "sparse_infill_speed": "25", "internal_solid_infill_speed": "25",
-    "top_surface_speed": "20", "gap_infill_speed": "20", "bridge_speed": "15",
-    "initial_layer_speed": "12", "initial_layer_infill_speed": "12",
+    "outer_wall_speed": "25", "inner_wall_speed": "30", "small_perimeter_speed": "50%",
+    "sparse_infill_speed": "30", "internal_solid_infill_speed": "30",
+    "top_surface_speed": "25", "gap_infill_speed": "25", "bridge_speed": "20",
+    "initial_layer_speed": "15", "initial_layer_infill_speed": "15",
     "travel_speed": "150",
 }
 
@@ -149,23 +139,19 @@ PROCESSOS = {
         "seam_position": "back",
         "enable_prime_tower": "0",
     },
-    # Bumper com junta (03): anel grande de TPU, aba de 0,8 mm e cordão de 0,6 mm na base.
+    # Bumper com junta (03). Igual ao processo da capa T400; só muda o que o anel precisa
+    # (marcado com "bumper:"). Falha anterior: camadas de cima cabeludas/desfiando.
     "0.20mm Case SSD Bumper TPU @K1": {
         "layer_height": "0.2", "initial_layer_print_height": "0.2",
-        "wall_loops": "4", "wall_generator": "arachne",
-        "detect_thin_wall": "1",          # cordão de vedação de 0,6 mm
-        "top_shell_layers": "4", "bottom_shell_layers": "4",
-        "sparse_infill_density": "100%", "sparse_infill_pattern": "rectilinear",
-        "infill_wall_overlap": "25%",
+        "wall_loops": "4",
+        "sparse_infill_density": "15%", "sparse_infill_pattern": "gyroid",
         **VEL_TPU, **ACEL_TPU,
-        "reduce_crossing_wall": "1",      # viagens por dentro do anel, sem fio cruzando o vão
-        "max_travel_detour_distance": "0",
-        "reduce_infill_retraction": "1",
         "enable_support": "0",
-        "brim_type": "outer_and_inner", "brim_width": "4", "brim_object_gap": "0.1",
+        "brim_type": "outer_only", "brim_width": "4", "brim_object_gap": "0",
+        "detect_thin_wall": "1",          # também pega o cordão de vedação de 0,6 mm
         "seam_position": "back",
-        "elefant_foot_compensation": "0.1",
         "enable_prime_tower": "0",
+        "reduce_crossing_wall": "1",      # bumper: viagens contornam o vão do anel, sem fio solto por cima
     },
     # Tampão (04), almofadas (05), pés (06) e arruelas (07): peças pequenas e maciças.
     "0.20mm Case SSD Pecas TPU @K1": {
